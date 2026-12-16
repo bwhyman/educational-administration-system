@@ -25,7 +25,6 @@ public class User {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String name;
-    private String role;
     private int gender;
 
     private LocalDateTime createTime;

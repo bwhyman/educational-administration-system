@@ -16,13 +16,12 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table("major")
-public class Major {
+@Table("user_role")
+public class UserRole {
     @Id(keyType = KeyType.Generator, value = SnowflakeGenerator.MINI_SNOWFLAKE)
     private Long id;
-    private String name;
-    private Long collegeId;
-    private String description;
+    private Long userId;
+    private String permCode;
 
     private LocalDateTime createTime;
     @Column(onUpdateValue = "current_timestamp")

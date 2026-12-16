@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 public class Teacher {
     @Id(keyType = KeyType.Generator, value = SnowflakeGenerator.MINI_SNOWFLAKE)
     private Long id;
-    private Long majorId;
+    private Long departmentId;
     private String mobile;
 
     private LocalDateTime createTime;

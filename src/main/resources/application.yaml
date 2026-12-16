@@ -20,7 +20,7 @@ logging:
     sql: debug
     org.example: debug
   pattern:
-    console: '%msg - %-5level %C.%M[%line]'
+    console: '%msg - %-5level %C.%M[%line]%n'
 
 my:
-  secretkey: R28K42ZEJ8LWRHU5
+  secretkey: R28K42ZE

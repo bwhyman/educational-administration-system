@@ -7,8 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @SpringBootTest
 @Slf4j
 class FoundationServiceTest {
@@ -22,7 +20,7 @@ class FoundationServiceTest {
                 .build();
         var t = Teacher.builder()
                 .mobile("123456")
-                .majorId(654321L)
+                .departmentId(654321L)
                 .build();
         foundationService.addTeacher(u, t);
     }

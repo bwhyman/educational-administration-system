@@ -5,17 +5,27 @@
 create sequence if not exists account_seq
     start with 0 minvalue 0 maxvalue 99999 cycle increment by 1;
 
--- 自增，取值，转文本，5位不足`0`补全
+-- 自增，取值，转文本，5位不足左侧`0`补全
 -- select lpad(nextval('account_seq')::text, 5, '0');
 
 -- 基础数据
 /* */
+create table if not exists role
+(
+    id          bigint primary key,
+    name        varchar not null,
+    perm_code   varchar not null,
+    create_time timestamp default current_timestamp,
+    update_time timestamp default current_timestamp,
+
+    unique (name),
+    unique (perm_code)
+);
 create table if not exists userx
 (
     id          bigint primary key,
     account     varchar  not null,
     password    varchar  not null,
-    role        varchar  not null,
     gender      smallint not null,
     name        varchar  not null,
 
@@ -24,53 +34,58 @@ create table if not exists userx
 
     unique (account)
 );
-/* */
-create table if not exists college
+-- 直接存角色值
+create table if not exists user_role
 (
     id          bigint primary key,
-    name        varchar not null,
-    description varchar null,
+    user_id     bigint  not null,
+    perm_code   varchar not null,
+    create_time timestamp default current_timestamp,
+    update_time timestamp default current_timestamp
+);
+-- 不回表
+create index if not exists user_role_user_id_idx on user_role (user_id, perm_code);
+
+
+/* 抽象的部门，可以有子部门
+*/
+create table if not exists department
+(
+    id          bigint primary key,
+    name        varchar  not null,
+    parent_id   bigint   null,
+    type        smallint not null, -- 行政/教学等；
+    description varchar  null,
 
     create_time timestamp default current_timestamp,
     update_time timestamp default current_timestamp
 );
-/* */
-create table if not exists major
-(
-    id          bigint primary key,
-    name        varchar not null,
-    college_id  bigint  not null,
-    description varchar null,
-
-    create_time timestamp default current_timestamp,
-    update_time timestamp default current_timestamp
-);
-create index if not exists major_college_id_idx on major (college_id);
+create index if not exists department_parent_id_type_idx on department (parent_id, type);
 
 /* 行政班。分析实际功能后，确定索引 */
 create table if not exists clazz
 (
     id              bigint primary key,
     enrollment_year smallint not null check ( enrollment_year > 0 ),
-    major_id        bigint   not null,
+    department_id   bigint   not null,
     number          smallint not null check ( number > 0 ),
 
     create_time     timestamp default current_timestamp,
     update_time     timestamp default current_timestamp
 );
-create index if not exists clazz_major_id_enrollment_year_idx on clazz (major_id, enrollment_year);
+create index if not exists clazz_department_id_enrollment_year_idx on clazz (department_id, enrollment_year);
 
 /* 可以创建独立职称表 */
 create table if not exists teacher
 (
-    id          bigint primary key,
-    major_id    bigint  not null,
-    mobile      varchar null,
+    id            bigint primary key,
+    department_id bigint  not null,
+    mobile        varchar null,
 
-    create_time timestamp default current_timestamp,
-    update_time timestamp default current_timestamp
+    create_time   timestamp default current_timestamp,
+    update_time   timestamp default current_timestamp
 );
-create index if not exists teacher_major_id_idx on teacher (major_id);
+create index if not exists teacher_department_id_idx on teacher (department_id);
 
 /* */
 create table if not exists student
@@ -87,19 +102,19 @@ create index if not exists student_clazz_id_idx on student (clazz_id);
 /* 可以建独立的课程类型表 */
 create table if not exists course
 (
-    id          bigint primary key,
-    major_id    bigint        not null,
-    name        varchar       not null,
-    type        smallint      not null check ( type > 0 ),
-    credit      numeric(4, 2) not null,                      -- 99.99
-    period      smallint      not null check ( period > 0 ), -- 学时
-    term        smallint      not null check ( term > 0 ),   -- 开课学期
-    description varchar       null,
+    id            bigint primary key,
+    department_id bigint        not null,
+    name          varchar       not null,
+    type          smallint      not null check ( type > 0 ),
+    credit        numeric(4, 2) not null,                      -- 99.99
+    period        smallint      not null check ( period > 0 ), -- 学时
+    term          smallint      not null check ( term > 0 ),   -- 开课学期
+    description   varchar       null,
 
-    create_time timestamp default current_timestamp,
-    update_time timestamp default current_timestamp
+    create_time   timestamp default current_timestamp,
+    update_time   timestamp default current_timestamp
 );
-create index if not exists course_major_id_term_idx on course (major_id, term);
+create index if not exists course_department_id_term_idx on course (department_id, term);
 
 -- 以下，核心动态数据
 /* 名称规范，2026-2027-1 */
@@ -134,7 +149,7 @@ create table if not exists semester_course
 create table if not exists course_group
 (
     id              bigint primary key,
-    major_id        bigint   not null,
+    department_id   bigint   not null,
     enrollment_year smallint not null,
     name            varchar  not null,
 
@@ -142,7 +157,7 @@ create table if not exists course_group
     update_time     timestamp default current_timestamp,
     unique (name)
 );
-create index if not exists course_group_major_id_idx on course_group (major_id, enrollment_year);
+create index if not exists course_group_department_id_idx on course_group (department_id, enrollment_year);
 
 /* 教学班，与行政班关系 */
 create table if not exists course_group_clazz
