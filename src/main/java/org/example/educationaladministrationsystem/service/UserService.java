@@ -3,9 +3,11 @@ package org.example.educationaladministrationsystem.service;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.educationaladministrationsystem.entity.User;
+import org.example.educationaladministrationsystem.mapper.TeacherMapper;
 import org.example.educationaladministrationsystem.mapper.UserMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
@@ -14,9 +16,11 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class UserService {
     private final UserMapper userMapper;
+    private final TeacherMapper teacherMapper;
     private final PasswordEncoder encoder;
 
-    public void addUser(User user) {
+    @Transactional
+    public User addUser(User user) {
         var accountSeq = userMapper.next();
         var year = LocalDate.now().getYear();
         var gender = user.getGender();
@@ -24,6 +28,8 @@ public class UserService {
         user.setAccount(account);
         user.setPassword(encoder.encode(account));
         userMapper.insertSelective(user);
+        return user;
     }
+
 
 }

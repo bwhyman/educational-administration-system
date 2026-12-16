@@ -1,0 +1,29 @@
+package org.example.educationaladministrationsystem.entity;
+
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.annotation.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.example.educationaladministrationsystem.component.SnowflakeGenerator;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table("teacher")
+public class Student {
+    @Id(keyType = KeyType.Generator, value = SnowflakeGenerator.MINI_SNOWFLAKE)
+    private Long id;
+    private Long clazzId;
+    private String address;
+
+    private LocalDateTime createTime;
+    @Column(onUpdateValue = "current_timestamp")
+    private LocalDateTime updateTime;
+}

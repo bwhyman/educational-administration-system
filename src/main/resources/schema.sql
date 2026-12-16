@@ -91,9 +91,9 @@ create table if not exists course
     major_id    bigint        not null,
     name        varchar       not null,
     type        smallint      not null check ( type > 0 ),
-    credit      numeric(4, 2) not null, -- 99.99
-    period      smallint      not null check ( period > 0 ),
-    term        smallint      not null check ( term > 0 ),
+    credit      numeric(4, 2) not null,                      -- 99.99
+    period      smallint      not null check ( period > 0 ), -- 学时
+    term        smallint      not null check ( term > 0 ),   -- 开课学期
     description varchar       null,
 
     create_time timestamp default current_timestamp,
@@ -130,7 +130,7 @@ create table if not exists semester_course
 );
 
 /* 教学班，专业下年级分班授课组。抽象的，与具体课程无关 */
-/* 命名规范，软件工程2024-[1,2] */
+/* 命名规范，软件工程2024[1,2] */
 create table if not exists course_group
 (
     id              bigint primary key,

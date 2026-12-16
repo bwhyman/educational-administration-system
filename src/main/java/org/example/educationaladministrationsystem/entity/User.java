@@ -28,9 +28,8 @@ public class User {
     private String role;
     private int gender;
 
-    @Column(onInsertValue = "current_timestamp")
     private LocalDateTime createTime;
-    @Column(onInsertValue = "current_timestamp", onUpdateValue = "current_timestamp")
+    @Column(onUpdateValue = "current_timestamp")
     private LocalDateTime updateTime;
 
 }

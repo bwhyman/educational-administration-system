@@ -1,6 +1,7 @@
 package org.example.educationaladministrationsystem.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.educationaladministrationsystem.entity.Teacher;
 import org.example.educationaladministrationsystem.entity.User;
 import org.example.educationaladministrationsystem.vo.RoleConst;
 import org.junit.jupiter.api.Test;
@@ -22,4 +23,6 @@ class UserServiceTest {
                 .build();
         userService.addUser(u);
     }
+
+
 }
