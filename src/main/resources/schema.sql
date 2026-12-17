@@ -34,21 +34,8 @@ create table if not exists userx
 
     unique (account)
 );
--- 直接存角色值
-create table if not exists user_role
-(
-    id          bigint primary key,
-    user_id     bigint  not null,
-    perm_code   varchar not null,
-    create_time timestamp default current_timestamp,
-    update_time timestamp default current_timestamp
-);
--- 不回表
-create index if not exists user_role_user_id_idx on user_role (user_id, perm_code);
 
-
-/* 抽象的部门，可以有子部门
-*/
+/* 抽象的部门，可以有子部门 */
 create table if not exists department
 (
     id          bigint primary key,
@@ -60,7 +47,45 @@ create table if not exists department
     create_time timestamp default current_timestamp,
     update_time timestamp default current_timestamp
 );
-create index if not exists department_parent_id_type_idx on department (parent_id, type);
+create index if not exists department_parent_id_type_idx
+    on department (parent_id, type);
+
+-- 用户对应部门对应角色的关系；直接存角色值
+create table if not exists user_department_role
+(
+    id            bigint primary key,
+    user_id       bigint  not null,
+    department_id bigint  not null,
+    perm_code     varchar not null,
+    create_time   timestamp default current_timestamp,
+    update_time   timestamp default current_timestamp,
+
+    unique (user_id, department_id, perm_code)
+);
+
+/* 可以创建独立职称表 */
+create table if not exists teacher
+(
+    id          bigint primary key,
+    email       varchar null,
+
+    create_time timestamp default current_timestamp,
+    update_time timestamp default current_timestamp
+);
+
+create table if not exists teacher_department
+(
+    id            bigint primary key,
+    user_id       bigint not null,
+    department_id bigint not null,
+
+    create_time   timestamp default current_timestamp,
+    update_time   timestamp default current_timestamp
+);
+create index if not exists teacher_department_user_id_idx
+    on teacher_department (user_id, department_id);
+create index if not exists teacher_department_department_id_idx
+    on teacher_department (department_id, user_id);
 
 /* 行政班。分析实际功能后，确定索引 */
 create table if not exists clazz
@@ -73,19 +98,9 @@ create table if not exists clazz
     create_time     timestamp default current_timestamp,
     update_time     timestamp default current_timestamp
 );
-create index if not exists clazz_department_id_enrollment_year_idx on clazz (department_id, enrollment_year);
+create index if not exists clazz_department_id_enrollment_year_idx
+    on clazz (department_id, enrollment_year);
 
-/* 可以创建独立职称表 */
-create table if not exists teacher
-(
-    id            bigint primary key,
-    department_id bigint  not null,
-    mobile        varchar null,
-
-    create_time   timestamp default current_timestamp,
-    update_time   timestamp default current_timestamp
-);
-create index if not exists teacher_department_id_idx on teacher (department_id);
 
 /* */
 create table if not exists student
